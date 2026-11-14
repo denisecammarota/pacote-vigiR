@@ -16,6 +16,7 @@ if (!require(gtsummary)) install.packages('gtsummary'); library(gtsummary)
 if (!require(stringr)) install.packages('stringr'); library(stringr)
 if (!require(geobr)) install.packages('geobr'); library(geobr)
 if (!require(nowcaster)) install.packages('nowcaster'); library(nowcaster)
+if (!require(MMWRweek)) install.packages('MMWRweek'); library(MMWRweek)
 
 # Script necessarios ###################################################################
 source('aux_funcs.R', encoding = "UTF-8") # funções auxiliares para fazer plots + outros

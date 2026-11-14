@@ -112,12 +112,19 @@ plot_nowcasting <- function(data, dias_foco = 270){
   
   nowcast_res <- do_nowcasting(data)
   
-  dados_by_week <- nowcast_res$data |> 
-    dplyr::group_by(dt_event) |> 
-    dplyr::reframe(observed = sum(Y, na.rm = TRUE))
+  dados_by_week <- data %>% 
+    mutate(epiweek = epiweek(DT_SIN_PRI),
+           epiyear = epiyear(DT_SIN_PRI)) %>%
+    mutate(dt_event = MMWRweek2Date(MMWRyear = epiyear, MMWRweek = epiweek)) %>%
+    group_by(dt_event) %>%
+    summarise(observed = n())
+  
+  #dados_by_week <- nowcast_res$data |> 
+  #  dplyr::group_by(dt_event) |> 
+  #  dplyr::reframe(observed = sum(Y, na.rm = TRUE))
   
   total <- nowcast_res$total |> 
-    dplyr::mutate(
+    dplyr::mutate( 
       hover = paste0(
         "Nowcasting: ", round(Median),
         " (", round(LI), "–", round(LS), ")"
@@ -125,7 +132,7 @@ plot_nowcasting <- function(data, dias_foco = 270){
     )
   
   # Initial focus window (user can zoom out afterwards)
-  fim    <- max(c(dados_by_week$dt_event, total$dt_event))
+  fim    <- max(c(total$dt_event))
   inicio <- fim - dias_foco
   
   # Initial y-axis range based only on the focus window
