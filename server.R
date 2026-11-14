@@ -1,47 +1,23 @@
 # Server para o dashboard ######################################################
+library(shiny)
+library(bs4Dash)
 
 server <- function(input, output, session) {
+
+  # Resumo ####
+  caixa <- function(valor, legenda) {
+    valueBox(value = valor, subtitle = legenda)
+  }
   
-  output$side <- renderMenu({
-    
-    sidebarMenu(
-      id = "sidebar",
-      # Abas ####
-      menuItem(
-        text = "Nowcasting",
-        tabName = "nowcasting",
-        icon = icon("chart-line"),
-        selected = TRUE
-      ),
-      menuItem(
-        text = "Bandas epidemicas",
-        tabName = "bandas-epi",
-        icon = icon("map-location")
-      ),
-      menuItem(
-        text = "Perfil epidemiológico",
-        tabName = "perfil-epi",
-        icon = icon("person")
-      ),
-      menuItem(
-        text = "Mapas",
-        tabName = "mapas",
-        icon = icon("map")
-      )
-    )
+  output$vb_agravo  <- renderValueBox(caixa("—", "Agravo"))              # TODO: ex. "Dengue"
+  output$vb_escala  <- renderValueBox(caixa("—", "Escala de análise"))   # TODO: ex. "Estadual"
+  output$vb_periodo <- renderValueBox(caixa("—", "Período de análise"))  # TODO: ex. "01/2025 – 11/2026"
+  output$vb_update  <- renderValueBox(caixa("—", "Última atualização"))  # TODO: ex. format(max(dados$dt_notific), "%d/%m/%Y")
+  output$vb_total   <- renderValueBox(caixa("—", "Total de casos"))      # TODO: ex. format(nrow(dados), big.mark = ".")
+  
+  output$plot_nowcasting <- renderPlotly({
+    plot_nowcasting(data)
   })
   
-  output$body <- renderUI({
-    
-    tabItems(
-      
-      tabItem(tabName = 'nowcasting'),
-      tabItem(tabName = 'bandas-epi'),
-      tabItem(tabName = 'perfil-epi'),
-      tabItem(tabName = 'mapas')
-    
-      )
-  
-    })
   
 }

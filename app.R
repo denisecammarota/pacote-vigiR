@@ -1,3 +1,5 @@
+# Pacotes necessarios ###################################################################
+
 if (!require(shiny)) install.packages('shiny'); require(shiny)
 if (!require(shinydashboard)) install.packages('shinydashboard'); require(shinydashboard)
 if (!require(shinyWidgets)) install.packages('shinyWidgets'); require(shinyWidgets)
@@ -12,9 +14,19 @@ if (!require(gt)) install.packages('gt'); library(gt)
 if (!require(lubridate)) install.packages('lubridate'); library(lubridate)
 if (!require(gtsummary)) install.packages('gtsummary'); library(gtsummary)
 if (!require(stringr)) install.packages('stringr'); library(stringr)
+if (!require(geobr)) install.packages('geobr'); library(geobr)
+if (!require(nowcaster)) install.packages('nowcaster'); library(nowcaster)
 
-#source('aux_funcs.R', encoding = "UTF-8") # funções auxiliares para fazer plots
+# Script necessarios ###################################################################
+source('aux_funcs.R', encoding = "UTF-8") # funções auxiliares para fazer plots + outros
 source("server.R", encoding = "UTF-8") # o server propiamente dito
 source("ui.R", encoding = "UTF-8") # estilo ui do dash (já definido)
 
+# Processamento basico #################################################################
+data <- load_data()
+data <- process_agravo(data)
+spatial_scale <- process_spatial_scale(data)
+
+
+# Rendering o dashboard com shiny ######################################################
 shinyApp(ui = ui, server = server)
