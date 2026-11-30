@@ -28,6 +28,19 @@ data <- load_data()
 data <- process_agravo(data)
 spatial_scale <- process_spatial_scale(data)
 
+# Prenchendo as caixas com informação #################################################
+agravo_translate <- translate_agravo(get_agravo(data))
+spatial_scale_translate <- translate_spatial_scale(spatial_scale)
+spatial_scale_unit <- get_spatial_unit(spatial_scale)
+last_update <- format(max(data$DT_DIGITA, na.rm = T), "%d/%m/%Y")
+first_not <- min(data$DT_NOTIFIC, na.rm = T)
+last_not <- max(data$DT_NOTIFIC, na.rm = T)
+epi_first_not <-  paste0('SE ', epiweek(first_not), '/', epiyear(first_not)) 
+epi_last_not <-  paste0('SE ', epiweek(last_not), '/', epiyear(last_not)) 
+epi_not <- paste0(epi_first_not, ' - ', epi_last_not)
+  
+# Fazendo nowcasting #################################################################
+nowcast_res <- do_nowcasting(data)
 
 # Rendering o dashboard com shiny ######################################################
 shinyApp(ui = ui, server = server)

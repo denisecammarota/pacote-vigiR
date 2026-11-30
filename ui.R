@@ -41,9 +41,9 @@ body <- dashboardBody(
       class = "row",
       div(class = "col-6 col-md", valueBoxOutput("vb_agravo",  width = NULL)),
       div(class = "col-6 col-md", valueBoxOutput("vb_escala",  width = NULL)),
+      div(class = "col-12 col-md", valueBoxOutput("vb_nome",  width = NULL)),
       div(class = "col-6 col-md", valueBoxOutput("vb_periodo", width = NULL)),
-      div(class = "col-6 col-md", valueBoxOutput("vb_update",  width = NULL)),
-      div(class = "col-12 col-md", valueBoxOutput("vb_total",  width = NULL))
+      div(class = "col-6 col-md", valueBoxOutput("vb_update",  width = NULL))
     )
   ),
   
@@ -161,6 +161,34 @@ body <- dashboardBody(
     .resumo .small-box .inner p {
       font-size: .8rem !important;
       margin-bottom: 0;
+    }
+    
+    /* 11. Títulos das caixas centralizados */
+    .card .card-header {
+      position: relative;
+    }
+    .card .card-header .card-title {
+      float: none !important;
+      display: block;
+      width: 100%;
+      text-align: center !important;
+    }
+    .card .card-header .card-tools {
+      position: absolute;
+      right: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    
+    /* 12. Value boxes brancas */
+    .small-box {
+      background-color: #FFFFFF !important;
+      color: #1F2937 !important;
+      border: 1px solid #E5E7EB;
+      box-shadow: none;
+    }
+    .small-box .inner p {
+      color: #6B7280;
     }
 
   "))

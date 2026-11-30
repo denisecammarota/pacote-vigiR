@@ -45,6 +45,18 @@ get_agravo <- function(data){
   
 }
 
+translate_agravo <- function(agravo){
+  
+  translation <- 'NA'
+  
+  if(agravo == 'A90'){
+    translation <- 'Dengue'
+  }
+  
+  return(translation)
+  
+}
+
 process_agravo <- function(data){
   
   agravo <- get_agravo(data)
@@ -96,11 +108,52 @@ process_spatial_scale <- function(data){
   
 }
 
+
+translate_spatial_scale <- function(spatial_scale){
+  
+  translation <- 'NA'
+  spatial_scale <- as.character(spatial_scale)
+  
+  if(nchar(spatial_scale) == 1){
+    translation <- 'Brasil'
+  }else if(nchar(spatial_scale) == 2){
+    translation <- 'Estadual'
+  }else if(nchar(spatial_scale) == 6){
+    translation <- 'Municipal'
+  }
+  
+  return(translation)
+  
+}
+
+get_spatial_unit <- function(spatial_scale){
+
+  spatial_unit <- NA
+    
+  if(spatial_scale == 0){
+    
+    spatial_unit <- 'Brasil'
+    
+  }else if(nchar(as.character(spatial_scale)) == 2){
+    
+    spatial_unit <- ufs$name_uf[ufs$cod_uf == spatial_scale]  
+  
+  }else if(nchar(as.character(spatial_scale)) == 6){
+  
+    spatial_unit <- muns$name_muni[muns$code_muni == spatial_scale]
+  
+  }
+
+  return(spatial_unit)
+  
+}
+
+
 # Nowcasting functions #######################################
 
 do_nowcasting <- function(data){
   
-  nowcast_res <- nowcasting_mgcv(dataset = data, 
+  nowcast_res <- nowcasting_inla(dataset = data, 
                                  date_onset = "DT_SIN_PRI", 
                                  date_report = "DT_DIGITA", 
                                  data.by.week = T)
@@ -108,9 +161,7 @@ do_nowcasting <- function(data){
   
 }
 
-plot_nowcasting <- function(data, dias_foco = 270){
-  
-  nowcast_res <- do_nowcasting(data)
+plot_nowcasting <- function(data, nowcast_res, dias_foco = 270){
   
   dados_by_week <- data %>% 
     mutate(epiweek = epiweek(DT_SIN_PRI),
@@ -153,7 +204,7 @@ plot_nowcasting <- function(data, dias_foco = 270){
     # Observed
     add_lines(
       data = dados_by_week, x = ~dt_event, y = ~observed,
-      name = "Observed",
+      name = "Observado",
       line = list(color = "black"),
       hovertemplate = "Notificado: %{y}<extra></extra>"
     ) |> 
