@@ -22,7 +22,12 @@ load_data <- function(){
   file <- list.files('data/', pattern = '*.csv', full.names = TRUE)[1]
   data <- read.csv(file)
   data <- data %>% mutate(DT_SIN_PRI = as.Date(DT_SIN_PRI),
+                          DT_NOTIFIC = as.Date(DT_NOTIFIC),
                           DT_DIGITA = as.Date(DT_DIGITA))
+  data <- data %>% filter(DT_NOTIFIC <= Sys.Date(),                      
+         DT_SIN_PRI <= DT_NOTIFIC,                     
+         DT_NOTIFIC - DT_SIN_PRI <= 365,               
+         DT_SIN_PRI >= as.Date("2015-01-01"))
   return(data)
   
 }
@@ -239,3 +244,19 @@ plot_nowcasting <- function(data, nowcast_res, dias_foco = 270){
       legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.3)
     )
 }
+
+# Statistical bands code ##########################################
+
+get_start_week <- function(agravo_translate){
+  
+  start_week <- NA
+  if(agravo_translate == 'Dengue'){
+    start_week <- 41
+  }
+  return(start_week)
+  
+}
+
+
+
+

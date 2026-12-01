@@ -20,6 +20,7 @@ if (!require(MMWRweek)) install.packages('MMWRweek'); library(MMWRweek)
 
 # Script necessarios ###################################################################
 source('aux_funcs.R', encoding = "UTF-8") # funções auxiliares para fazer plots + outros
+source('aux_funcs-2.R', encoding = "UTF-8") # funções auxiliares provisórias para as bandas apenas
 source("server.R", encoding = "UTF-8") # o server propiamente dito
 source("ui.R", encoding = "UTF-8") # estilo ui do dash (já definido)
 
@@ -41,6 +42,14 @@ epi_not <- paste0(epi_first_not, ' - ', epi_last_not)
   
 # Fazendo nowcasting #################################################################
 nowcast_res <- do_nowcasting(data)
+
+# Calculando bandas estatísticas #####################################################
+
+n_samples <- 2000
+set.seed(123456)
+start_week <- get_start_week(agravo_translate)
+dat <- sinan_to_dat(data, region = region_name, start = start_week)
+
 
 # Rendering o dashboard com shiny ######################################################
 shinyApp(ui = ui, server = server)
