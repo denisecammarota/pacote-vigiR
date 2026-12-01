@@ -57,7 +57,14 @@ body <- dashboardBody(
                 plotlyOutput("plot_nowcasting", height = "400px")
               )
             )),
-    tabItem(tabName = 'bandas-epi'),
+    tabItem(tabName = 'bandas-epi',
+            fluidRow(
+              box(
+                title = "Canal endêmico da temporada mais recente",
+                width = 12,
+                plotlyOutput("plot_bands", height = "450px")
+              )
+            )),
     tabItem(tabName = 'perfil-epi'),
     tabItem(tabName = 'mapas')
   ),

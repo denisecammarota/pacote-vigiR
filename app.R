@@ -20,7 +20,7 @@ if (!require(MMWRweek)) install.packages('MMWRweek'); library(MMWRweek)
 
 # Script necessarios ###################################################################
 source('aux_funcs.R', encoding = "UTF-8") # funções auxiliares para fazer plots + outros
-source('aux_funcs-2.R', encoding = "UTF-8") # funções auxiliares provisórias para as bandas apenas
+#source('aux_funcs-2.R', encoding = "UTF-8") # (não usar: as funções das bandas agora estão em aux_funcs.R)
 source("server.R", encoding = "UTF-8") # o server propiamente dito
 source("ui.R", encoding = "UTF-8") # estilo ui do dash (já definido)
 
@@ -39,17 +39,24 @@ last_not <- max(data$DT_NOTIFIC, na.rm = T)
 epi_first_not <-  paste0('SE ', epiweek(first_not), '/', epiyear(first_not)) 
 epi_last_not <-  paste0('SE ', epiweek(last_not), '/', epiyear(last_not)) 
 epi_not <- paste0(epi_first_not, ' - ', epi_last_not)
-  
+
 # Fazendo nowcasting #################################################################
 nowcast_res <- do_nowcasting(data)
 
 # Calculando bandas estatísticas #####################################################
+# Uma única região; bandas para a temporada mais recente
 
 n_samples <- 2000
 set.seed(123456)
-start_week <- get_start_week(agravo_translate)
-dat <- sinan_to_dat(data, region = region_name, start = start_week)
+start_week    <- get_start_week(agravo_translate)
+dat           <- sinan_to_dat(data, start = start_week)
+target_season <- latest_season(dat, start = start_week)
 
+samples  <- forecast_bands(dat, target_season, M = n_samples)
+observed <- observed_season(dat, target_season)
+bands    <- weekly_bands(samples, target_season, observed, start = start_week) |>
+  left_join(nowcast_to_season(nowcast_res, target_season, start_week), by = "week")
+totals   <- season_bands(samples, observed)
 
 # Rendering o dashboard com shiny ######################################################
 shinyApp(ui = ui, server = server)
